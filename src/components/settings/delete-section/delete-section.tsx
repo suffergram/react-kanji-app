@@ -1,10 +1,9 @@
 import { FormEventHandler, useState } from 'react';
-import { useDispatch } from 'react-redux';
 import { Checkbox, FormControlLabel } from '@mui/material';
-import { UserServices } from '../../../services/services';
-import { ApiError } from '../../../util/api-error';
 import { TextInput } from '../../shared/text-input/text-input';
-import { handleSetGuestAction } from '../../../state/auth-action-creators';
+import { deleteAccount } from '../../../state/auth';
+import { useAppDispatch } from '../../../state/hooks';
+import { useSettingsForm } from '../../../hooks/use-settings-form';
 import { ErrorMessage, Field, FieldLabel, Form } from '../../shared/form/style';
 import {
   Card,
@@ -17,32 +16,19 @@ import {
 import { confirmCheckboxSx, confirmLabelSx, Warning } from './style';
 
 export function DeleteSection() {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
+  const { status, error, resetStatus, submit } = useSettingsForm();
 
   const [password, setPassword] = useState('');
   const [isConfirmed, setIsConfirmed] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
+
+  const isDeleting = status === 'saving';
+  const canDelete = isConfirmed && Boolean(password);
 
   const handleSubmit: FormEventHandler = async (event) => {
     event.preventDefault();
-    setError(null);
-    setIsDeleting(true);
-
-    try {
-      await UserServices.deleteAccount(password);
-      dispatch(handleSetGuestAction());
-    } catch (err: unknown) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : 'Could not reach the server, please try again'
-      );
-      setIsDeleting(false);
-    }
+    await submit(() => dispatch(deleteAccount(password)));
   };
-
-  const canDelete = isConfirmed && Boolean(password);
 
   return (
     <Card $danger>
@@ -66,6 +52,7 @@ export function DeleteSection() {
             value={password}
             onChange={(event) => {
               setPassword(event.target.value);
+              resetStatus();
             }}
             inputProps={{ maxLength: 72 }}
             type="password"
@@ -78,7 +65,10 @@ export function DeleteSection() {
           control={
             <Checkbox
               checked={isConfirmed}
-              onChange={(event) => setIsConfirmed(event.target.checked)}
+              onChange={(event) => {
+                setIsConfirmed(event.target.checked);
+                resetStatus();
+              }}
               sx={confirmCheckboxSx}
             />
           }

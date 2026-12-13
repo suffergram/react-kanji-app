@@ -1,12 +1,11 @@
 import { Outlet } from 'react-router-dom';
-import { useSelector } from 'react-redux';
 import { Footer } from '../footer/footer';
 import { Header } from '../header/header';
+import { useAppSelector } from '../../state/hooks';
 import { StyledMain } from './style';
-import { RootState } from '../../types/root-state';
 
 export function Layout() {
-  const state = useSelector((state: RootState) => state);
+  const state = useAppSelector((state) => state);
 
   const main = (
     <StyledMain>

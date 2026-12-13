@@ -1,5 +1,12 @@
-import { SearchDTO } from '../types/search-dto';
-import { DictActions } from './constants';
+import type { SearchDTO } from '../../types/search-dto';
+
+export enum DictActions {
+  HandleLoadingDict = 'HANDLE_LOADING_DICT',
+  HandleGetDict = 'HANDLE_GET_DICT',
+  HandleInitDict = 'HANDLE_INIT_DICT',
+  HandleSetSearch = 'HANDLE_SET_SEARCH',
+  HandleError = 'HANDLE_ERROR_DICT',
+}
 
 export const handleLoadingDictAction = () => ({
   type: DictActions.HandleLoadingDict,
@@ -19,7 +26,7 @@ export const handleSetSearchAction = (data: string) => ({
   payload: data,
 });
 
-export const handleErrorDictAction = (data: Error) => ({
+export const handleErrorDictAction = (data: string) => ({
   type: DictActions.HandleError,
   payload: data,
 });

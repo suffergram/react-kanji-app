@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { VocabLessonDTO } from '../../types/vocab-lesson-dto';
-import { LearnServices } from '../../services/services';
-import { ApiError } from '../../util/api-error';
+import type { VocabLessonDTO } from '../../types/vocab-lesson-dto';
+import { getErrorMessage } from '../../util/get-error-message';
+import { learnService } from '../../services';
 import { Loader } from '../../components/shared/loader/loader';
 import { TextInput } from '../../components/shared/text-input/text-input';
 import * as S from './style';
@@ -52,21 +52,22 @@ export function PilotLessonPage() {
   useEffect(() => {
     let cancelled = false;
     setIsLoading(true);
+
     const getLesson = async () => {
       try {
-        const lesson = await LearnServices.getPilotLesson();
-        if (!cancelled) setLesson(lesson);
-      } catch (err) {
-        if (!cancelled)
+        const data = await learnService.getPilotLesson();
+        if (!cancelled) setLesson(data);
+      } catch (err: unknown) {
+        if (!cancelled) {
           setError(
-            err instanceof ApiError
-              ? err.message
-              : 'Could not load the lesson. Please try again.'
+            getErrorMessage(err, 'Could not load the lesson. Please try again.')
           );
+        }
       } finally {
         if (!cancelled) setIsLoading(false);
       }
     };
+
     getLesson();
 
     return () => {

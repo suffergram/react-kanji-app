@@ -1,18 +1,15 @@
-import { useSelector } from 'react-redux';
-import { RootState } from '../../../types/root-state';
 import {
   CheckedPoint,
   CurrentPoint,
   IndicatorContainer,
   UnheckedPoint,
 } from './style';
+import { useAppSelector } from '../../../state/hooks';
 
 type IndicatorPoint = 'checked' | 'current' | 'unchecked';
 
 export function QuizIndicator() {
-  const { amount, current } = useSelector(
-    (state: RootState) => state.quizState
-  );
+  const { amount, current } = useAppSelector((state) => state.quizState);
 
   const points: Array<IndicatorPoint> = [];
 

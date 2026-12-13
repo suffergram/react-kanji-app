@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useSearch } from '../../../hooks/use-search/use-search';
 import { DictInstruction } from '../dict-instruction/dict-instruction';
 import { ItemCard } from '../item-card/item-card';
 import { ItemList } from '../item-list/item-list';
 import { SearchPagination } from '../search-pagination/search-pagination';
 import { DictionaryContent, ResultContainer } from './style';
+import { useAppSelector } from '../../../state/hooks';
 
 type RowsPerPage = { kanji: number; vocab: number };
 
@@ -13,11 +13,20 @@ type SearchResultProps = {
   rowsPerPage: RowsPerPage;
 };
 
-const getMaxPages = (kanjiTotal: number, vocabTotal: number, rows: RowsPerPage) =>
-  Math.max(Math.ceil(kanjiTotal / rows.kanji), Math.ceil(vocabTotal / rows.vocab));
+const getMaxPages = (
+  kanjiTotal: number,
+  vocabTotal: number,
+  rows: RowsPerPage
+) =>
+  Math.max(
+    Math.ceil(kanjiTotal / rows.kanji),
+    Math.ceil(vocabTotal / rows.vocab)
+  );
 
 export function SearchResult({ rowsPerPage }: SearchResultProps) {
-  const { kanji, vocab, kanjiTotal, vocabTotal, error } = useSearch();
+  const { kanji, vocab, kanjiTotal, vocabTotal, error } = useAppSelector(
+    (state) => state.dictState
+  );
   const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
@@ -31,7 +40,7 @@ export function SearchResult({ rowsPerPage }: SearchResultProps) {
   }, [kanjiTotal, vocabTotal, rowsPerPage, searchParams, setSearchParams]);
 
   if (error) {
-    return <DictInstruction errorMessage={error.message} />;
+    return <DictInstruction errorMessage={error} />;
   }
 
   const sections = [
@@ -41,7 +50,10 @@ export function SearchResult({ rowsPerPage }: SearchResultProps) {
 
   if (!sections.length) return <DictInstruction />;
 
-  const maxPages = Math.max(getMaxPages(kanjiTotal, vocabTotal, rowsPerPage), 1);
+  const maxPages = Math.max(
+    getMaxPages(kanjiTotal, vocabTotal, rowsPerPage),
+    1
+  );
   const currentPage = Math.min(
     parseInt(searchParams.get('page') ?? '1', 10) || 1,
     maxPages

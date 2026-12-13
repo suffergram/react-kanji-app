@@ -1,12 +1,11 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import { RootState } from '../../../types/root-state';
 import { Loader } from '../../shared/loader/loader';
 import { LocationState } from '../../../types/location-state';
+import { useAppSelector } from '../../../state/hooks';
 
 export function RequireAuth() {
   const location = useLocation();
-  const authState = useSelector((state: RootState) => state.authState);
+  const authState = useAppSelector((state) => state.authState);
 
   if (authState.status === 'unknown') {
     return <Loader />;

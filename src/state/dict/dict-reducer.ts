@@ -1,7 +1,16 @@
-import { AnyAction, Reducer } from 'redux';
-import { DictState } from '../types/root-state';
-import { DictActions } from './constants';
-import { initialDictState } from './initial-root-state';
+import type { AnyAction, Reducer } from 'redux';
+import type { DictState } from '../../types/root-state';
+import { DictActions } from './dict-action-creators';
+
+export const initialDictState = {
+  isLoading: false,
+  kanji: [],
+  vocab: [],
+  kanjiTotal: 0,
+  vocabTotal: 0,
+  search: '',
+  error: null,
+};
 
 export const dictReducer: Reducer<DictState, AnyAction> = (
   state: DictState = initialDictState,

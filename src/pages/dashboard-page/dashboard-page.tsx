@@ -1,11 +1,10 @@
-import { useSelector } from 'react-redux';
-import { RootState } from '../../types/root-state';
 import { getDisplayName } from '../../util/get-display-name';
 import { Avatar } from '../../components/shared/avatar/avatar';
 import { Greeting, Placeholder, StyledSection, Subtitle, Title } from './style';
+import { useAppSelector } from '../../state/hooks';
 
 export function DashboardPage() {
-  const { user } = useSelector((state: RootState) => state.authState);
+  const { user } = useAppSelector((state) => state.authState);
 
   // RequireAuth renders this page only for a logged-in user
   if (!user) return null;

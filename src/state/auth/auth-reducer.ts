@@ -1,7 +1,13 @@
-import { AnyAction, Reducer } from 'redux';
-import { AuthState } from '../types/root-state';
-import { AuthActions } from './constants';
-import { initialAuthState } from './initial-root-state';
+import type { AnyAction, Reducer } from 'redux';
+import type { AuthState } from '../../types/root-state';
+import { AuthActions } from './auth-action-creators';
+
+export const initialAuthState: AuthState = {
+  user: null,
+  status: 'unknown',
+  isLoading: false,
+  error: null,
+};
 
 export const authReducer: Reducer<AuthState, AnyAction> = (
   state: AuthState = initialAuthState,

@@ -1,10 +1,10 @@
 import { ChangeEvent, FormEventHandler, useState } from 'react';
-import { SaveStatus } from '../../../types/save-status';
-import { UserServices } from '../../../services/services';
-import { ApiError } from '../../../util/api-error';
 import { SettingsCard } from '../settings-card/settings-card';
 import { TextInput } from '../../shared/text-input/text-input';
 import { Field, FieldLabel } from '../../shared/form/style';
+import { changePassword } from '../../../state/auth';
+import { useAppDispatch } from '../../../state/hooks';
+import { useSettingsForm } from '../../../hooks/use-settings-form';
 
 const initState = {
   current: '',
@@ -13,10 +13,10 @@ const initState = {
 };
 
 export function PasswordSection() {
-  const [password, setPassword] = useState(initState);
+  const dispatch = useAppDispatch();
+  const { status, error, setError, resetStatus, submit } = useSettingsForm();
 
-  const [status, setStatus] = useState<SaveStatus>('idle');
-  const [error, setError] = useState<string | null>(null);
+  const [password, setPassword] = useState(initState);
 
   const canSubmit = Object.values(password).every(Boolean);
 
@@ -28,20 +28,11 @@ export function PasswordSection() {
       setError('Passwords do not match');
       return;
     }
-    setStatus('saving');
 
-    try {
-      await UserServices.changePassword(password.current, password.new);
-      setStatus('saved');
-      setPassword(initState);
-    } catch (err: unknown) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : 'Could not reach the server, please try again'
-      );
-      setStatus('idle');
-    }
+    await submit(
+      () => dispatch(changePassword(password.current, password.new)),
+      () => setPassword(initState)
+    );
   };
 
   const handlePasswordChange =
@@ -51,7 +42,7 @@ export function PasswordSection() {
         ...prev,
         [field]: event.target.value,
       }));
-      setStatus('idle');
+      resetStatus();
     };
 
   return (

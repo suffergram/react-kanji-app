@@ -1,7 +1,15 @@
-import { AnyAction, Reducer } from 'redux';
-import { LearnState } from '../types/root-state';
-import { LearnActions } from './constants';
-import { initialLearnState } from './initial-root-state';
+import type { AnyAction, Reducer } from 'redux';
+import type { LearnState } from '../../types/root-state';
+import { LearnActions } from './learn-action-creators';
+
+export const initialLearnState = {
+  isOngoing: false,
+  isLoading: false,
+  title: null,
+  pool: [],
+  lessons: null,
+  error: null,
+};
 
 export const learnReducer: Reducer<LearnState, AnyAction> = (
   state: LearnState = initialLearnState,
@@ -27,14 +35,14 @@ export const learnReducer: Reducer<LearnState, AnyAction> = (
         ...state,
         isLoading: false,
         pool: [...action.payload],
-        error: undefined,
+        error: null,
       };
     case LearnActions.HandleGetLessons:
       return {
         ...state,
         isLoading: false,
         lessons: action.payload,
-        error: undefined,
+        error: null,
       };
     case LearnActions.HandleError:
       return {
@@ -48,7 +56,7 @@ export const learnReducer: Reducer<LearnState, AnyAction> = (
         ...state,
         pool: [],
         isLoading: true,
-        error: undefined,
+        error: null,
       };
     default:
       return state;

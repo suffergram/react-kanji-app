@@ -1,7 +1,23 @@
 import { AnyAction, Reducer } from 'redux';
-import { QuizState } from '../types/root-state';
-import { QuizActions } from './constants';
-import { initialQuizState } from './initial-root-state';
+import { QuizState } from '../../types/root-state';
+import { QuizActions } from './quiz-action-creators';
+import { AnswerType } from '../../types/answer-type';
+
+export const initialQuizState = {
+  isLoading: false,
+  isOngoing: false,
+  isResulting: false,
+  answers: [],
+  pool: [],
+  current: {
+    id: -1,
+    data: null,
+  },
+  amount: 5,
+  kanjiLevel: 5,
+  vocabLevel: 5,
+  error: null,
+};
 
 export const quizReducer: Reducer<QuizState, AnyAction> = (
   state: QuizState = initialQuizState,
@@ -16,6 +32,7 @@ export const quizReducer: Reducer<QuizState, AnyAction> = (
         answers: [],
         amount: action.payload.amount,
         pool: [...action.payload.pool],
+        error: null,
       };
     case QuizActions.HandleEndQuiz:
       return {
@@ -38,11 +55,28 @@ export const quizReducer: Reducer<QuizState, AnyAction> = (
           data: state.pool[state.current.id + 1],
         },
       };
-    case QuizActions.HandleSubmitAnswer:
+    case QuizActions.HandleSubmitAnswer: {
+      const answer: AnswerType = action.payload;
+      const shouldRepeat = !answer.isRight && state.current.data !== null;
+
+      const updatedPool = shouldRepeat
+        ? [...state.pool, state.current.data!]
+        : state.pool;
+      const updatedAmount = shouldRepeat ? state.amount + 1 : state.amount;
+      const nextId = state.current.id + 1;
+      const isFinished = nextId >= updatedAmount;
+
       return {
         ...state,
-        answers: [...state.answers, action.payload],
+        answers: [...state.answers, answer],
+        pool: updatedPool,
+        amount: updatedAmount,
+        isResulting: isFinished,
+        current: isFinished
+          ? { id: 0, data: null }
+          : { id: nextId, data: updatedPool[nextId] },
       };
+    }
     case QuizActions.HandleAddQuestion:
       return {
         ...state,
@@ -72,6 +106,7 @@ export const quizReducer: Reducer<QuizState, AnyAction> = (
       return {
         ...state,
         isLoading: true,
+        error: null,
       };
     case QuizActions.HandleError:
       return {

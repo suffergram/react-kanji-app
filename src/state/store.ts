@@ -1,10 +1,27 @@
 import { applyMiddleware, combineReducers, createStore } from 'redux';
 import thunk from 'redux-thunk';
 import { composeWithDevTools } from 'redux-devtools-extension';
-import { quizReducer } from './quiz-reducer';
-import { dictReducer } from './dict-reducer';
-import { learnReducer } from './learn-reducer';
-import { authReducer } from './auth-reducer';
+import { quizReducer } from './quiz/quiz-reducer';
+import { dictReducer } from './dict/dict-reducer';
+import { learnReducer } from './learn/learn-reducer';
+import { authReducer } from './auth/auth-reducer';
+import {
+  authService,
+  dictService,
+  learnService,
+  quizService,
+  userService,
+} from '../services';
+
+const services = {
+  authService,
+  dictService,
+  learnService,
+  userService,
+  quizService,
+};
+
+export type AppServices = typeof services;
 
 const rootReducer = combineReducers({
   quizState: quizReducer,
@@ -15,5 +32,5 @@ const rootReducer = combineReducers({
 
 export const store = createStore(
   rootReducer,
-  composeWithDevTools(applyMiddleware(thunk))
+  composeWithDevTools(applyMiddleware(thunk.withExtraArgument(services)))
 );
