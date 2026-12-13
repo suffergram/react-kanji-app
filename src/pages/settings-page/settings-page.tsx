@@ -1,13 +1,12 @@
-import { useSelector } from 'react-redux';
-import { RootState } from '../../types/root-state';
 import { ProfileSection } from '../../components/settings/profile-section/profile-section';
 import { PasswordSection } from '../../components/settings/password-section/password-section';
 import { EmailSection } from '../../components/settings/email-section/email-section';
 import { DeleteSection } from '../../components/settings/delete-section/delete-section';
 import { PageHeader, StyledSection, Subtitle, Title } from './style';
+import { useAppSelector } from '../../state/hooks';
 
 export function SettingsPage() {
-  const { user } = useSelector((state: RootState) => state.authState);
+  const { user } = useAppSelector((state) => state.authState);
 
   // RequireAuth renders this page only for a logged-in user
   if (!user) return null;

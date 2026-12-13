@@ -1,7 +1,9 @@
-import { AnyAction } from 'redux';
-import { ThunkDispatch } from 'redux-thunk';
-import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
+import { navLinks } from '../../data/nav-links/nav-links';
+import { getDisplayName } from '../../util/get-display-name';
+import { Avatar } from '../shared/avatar/avatar';
+import { useAppDispatch, useAppSelector } from '../../state/hooks';
+import { logout } from '../../state/auth';
 import {
   LogoutButton,
   NavLink,
@@ -11,17 +13,12 @@ import {
   UserMenu,
   UserName,
 } from './style';
-import { navLinks } from '../../data/nav-links/nav-links';
-import { RootState } from '../../types/root-state';
-import { logout } from '../../state/auth-thunks';
-import { getDisplayName } from '../../util/get-display-name';
-import { Avatar } from '../shared/avatar/avatar';
 
 export function Header() {
   const location = useLocation();
-  const dispatch: ThunkDispatch<RootState, unknown, AnyAction> = useDispatch();
+  const dispatch = useAppDispatch();
 
-  const authState = useSelector((state: RootState) => state.authState);
+  const authState = useAppSelector((state) => state.authState);
 
   const handleLogout = () => {
     dispatch(logout());

@@ -18,7 +18,7 @@ export type QuizState = {
   amount: number;
   kanjiLevel: number;
   vocabLevel: number;
-  error: string | undefined;
+  error: string | null;
 };
 
 export type DictState = {
@@ -28,7 +28,7 @@ export type DictState = {
   kanjiTotal: number;
   vocabTotal: number;
   search: string;
-  error?: Error | null;
+  error: string | null;
 };
 
 export type LearnState = {
@@ -37,7 +37,7 @@ export type LearnState = {
   title: string | null;
   pool: KanjiType[];
   lessons: LessonsDTO | null;
-  error?: Error;
+  error: string | null;
 };
 
 export type AuthState = {

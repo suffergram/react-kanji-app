@@ -1,12 +1,9 @@
 import { FormEventHandler, useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { AnyAction } from 'redux';
-import { ThunkDispatch } from 'redux-thunk';
 import { Navigate, useLocation } from 'react-router-dom';
 import { TextInput } from '../../shared/text-input/text-input';
-import { RootState } from '../../../types/root-state';
-import { handleClearErrorAuth } from '../../../state/auth-action-creators';
-import { LocationState } from '../../../types/location-state';
+import type { LocationState } from '../../../types/location-state';
+import { handleClearErrorAuth } from '../../../state/auth';
+import { useAppDispatch, useAppSelector } from '../../../state/hooks';
 import {
   Card,
   ErrorMessage,
@@ -24,7 +21,7 @@ type AuthFormProps = {
   title: string;
   submitLabel: string;
   mode: 'login' | 'register';
-  onSubmit: (email: string, password: string) => Promise<boolean>;
+  onSubmit: (email: string, password: string) => unknown;
 };
 
 export function AuthForm({
@@ -34,8 +31,10 @@ export function AuthForm({
   onSubmit,
 }: AuthFormProps) {
   const location = useLocation();
-  const authState = useSelector((state: RootState) => state.authState);
-  const dispatch: ThunkDispatch<RootState, unknown, AnyAction> = useDispatch();
+  const { status, error, isLoading } = useAppSelector(
+    (state) => state.authState
+  );
+  const dispatch = useAppDispatch();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -44,20 +43,28 @@ export function AuthForm({
     () => () => {
       dispatch(handleClearErrorAuth());
     },
-    []
+    [dispatch]
   );
 
   const state = location.state as LocationState | null;
 
-  if (authState.status === 'authenticated') {
+  if (status === 'authenticated') {
     const from = state?.from ?? '/';
     return <Navigate to={from} replace />;
   }
+
+  const clearErrorIfNeeded = () => {
+    if (error) {
+      dispatch(handleClearErrorAuth());
+    }
+  };
 
   const handleFormSubmit: FormEventHandler = (event) => {
     event.preventDefault();
     onSubmit(email, password);
   };
+
+  const isLogin = mode === 'login';
 
   return (
     <StyledSection>
@@ -73,51 +80,42 @@ export function AuthForm({
               fullWidth
               placeholder="you@example.com"
               value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                clearErrorIfNeeded();
+              }}
             />
           </Field>
           <Field>
             <FieldLabel>Password</FieldLabel>
             <TextInput
               type="password"
-              autoComplete={
-                mode === 'login' ? 'current-password' : 'new-password'
-              }
+              autoComplete={isLogin ? 'current-password' : 'new-password'}
               required
               fullWidth
-              placeholder={
-                mode === 'register' ? 'At least 8 characters' : 'Password'
-              }
+              placeholder={isLogin ? 'Password' : 'At least 8 characters'}
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              inputProps={{ minLength: mode === 'register' ? 8 : undefined }}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                clearErrorIfNeeded();
+              }}
+              inputProps={{ minLength: isLogin ? undefined : 8 }}
             />
           </Field>
-          {authState.error && (
-            <ErrorMessage role="alert">{authState.error}</ErrorMessage>
-          )}
+          {error && <ErrorMessage role="alert">{error}</ErrorMessage>}
           <SubmitButton
             type="submit"
             variant="primary"
             value={submitLabel}
-            disabled={authState.isLoading}
+            disabled={isLoading}
           />
         </Form>
-        {mode === 'login' ? (
-          <SwitchText>
-            Don&apos;t have an account?{' '}
-            <SwitchLink to="/register" state={state}>
-              Sign up
-            </SwitchLink>
-          </SwitchText>
-        ) : (
-          <SwitchText>
-            Already have an account?{' '}
-            <SwitchLink to="/login" state={state}>
-              Log in
-            </SwitchLink>
-          </SwitchText>
-        )}
+        <SwitchText>
+          {isLogin ? "Don't have an account? " : 'Already have an account? '}
+          <SwitchLink to={isLogin ? '/register' : '/login'} state={state}>
+            {isLogin ? 'Sign up' : 'Log in'}
+          </SwitchLink>
+        </SwitchText>
       </Card>
     </StyledSection>
   );

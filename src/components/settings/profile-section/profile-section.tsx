@@ -1,14 +1,16 @@
 import { ChangeEvent, FormEventHandler, useRef, useState } from 'react';
-import { useDispatch } from 'react-redux';
 import { Avatar } from '../../shared/avatar/avatar';
 import { SettingsCard } from '../settings-card/settings-card';
-import { SaveStatus } from '../../../types/save-status';
-import { UserServices } from '../../../services/services';
-import { handleSetUserAction } from '../../../state/auth-action-creators';
-import { ApiError } from '../../../util/api-error';
 import { TextInput } from '../../shared/text-input/text-input';
-import { UserType } from '../../../types/user-type';
 import { Field, FieldHint, FieldLabel } from '../../shared/form/style';
+import {
+  deleteAvatar,
+  updateProfile,
+  uploadAvatar,
+} from '../../../state/auth';
+import { useAppDispatch } from '../../../state/hooks';
+import { useSettingsForm } from '../../../hooks/use-settings-form';
+import type { UserType } from '../../../types/user-type';
 import {
   AvatarInput,
   ProfileEmail,
@@ -20,104 +22,71 @@ type ProfileSectionProps = {
   user: UserType;
 };
 
-const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-
-const allowedSize = 200 * 1024;
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_AVATAR_SIZE = 200 * 1024;
 
 export function ProfileSection({ user }: ProfileSectionProps) {
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
+  const { status, error, setError, resetStatus, submit } = useSettingsForm();
 
-  const [status, setStatus] = useState<SaveStatus>('idle');
-  const [error, setError] = useState<string | null>(null);
   const [nickname, setNickname] = useState(user.displayName ?? '');
   const [avatar, setAvatar] = useState<File | undefined>();
-
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
   const emailName = user.email.split('@')[0];
   const nextDisplayName = nickname.trim() === '' ? null : nickname.trim();
   const isNicknameChanged = nextDisplayName !== user.displayName;
-  const isChanged = isNicknameChanged || !!avatar;
+  const isChanged = isNicknameChanged || Boolean(avatar);
+
+  const clearAvatarInput = () => {
+    setAvatar(undefined);
+    if (avatarInputRef.current) {
+      avatarInputRef.current.value = '';
+    }
+  };
 
   const handleSubmit: FormEventHandler = async (event) => {
     event.preventDefault();
-    setStatus('saving');
-    setError(null);
 
-    try {
+    await submit(async () => {
       if (isNicknameChanged) {
-        const updatedUser = await UserServices.updateProfile(nextDisplayName);
-        dispatch(handleSetUserAction(updatedUser));
-        setNickname(updatedUser.displayName ?? '');
+        const profileError = await dispatch(updateProfile(nextDisplayName));
+        if (profileError) return profileError;
+        setNickname(nextDisplayName ?? '');
       }
 
       if (avatar) {
-        const updatedUser = await UserServices.uploadAvatar(avatar);
-        dispatch(handleSetUserAction(updatedUser));
-        setAvatar(undefined);
-        if (avatarInputRef.current) {
-          avatarInputRef.current.value = '';
-        }
+        const avatarError = await dispatch(uploadAvatar(avatar));
+        if (avatarError) return avatarError;
+        clearAvatarInput();
       }
-      setStatus('saved');
-    } catch (err: unknown) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : 'Could not reach the server, please try again'
-      );
-      setStatus('idle');
-    }
+
+      return null;
+    });
   };
 
   const handleChangeAvatar = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-
-    setStatus('idle');
-    setError(null);
-    setAvatar(undefined);
+    resetStatus();
+    clearAvatarInput();
 
     if (!file) return;
 
-    if (!allowedTypes.includes(file.type)) {
+    if (!ALLOWED_TYPES.includes(file.type)) {
       setError('Choose a JPEG, PNG or WebP image');
-      if (avatarInputRef.current) {
-        avatarInputRef.current.value = '';
-      }
       return;
     }
 
-    if (file.size > allowedSize) {
+    if (file.size > MAX_AVATAR_SIZE) {
       setError('Image must be no larger than 200 KB');
-      if (avatarInputRef.current) {
-        avatarInputRef.current.value = '';
-      }
       return;
     }
 
-    setAvatar(event.target.files?.[0]);
+    setAvatar(file);
   };
 
-  const handleDeleteAvatar = async () => {
-    setStatus('saving');
-    setError(null);
-
-    try {
-      const updatedUser = await UserServices.deleteAvatar();
-      dispatch(handleSetUserAction(updatedUser));
-      setAvatar(undefined);
-      if (avatarInputRef.current) {
-        avatarInputRef.current.value = '';
-      }
-      setStatus('saved');
-    } catch (err) {
-      setError(
-        err instanceof ApiError
-          ? err.message
-          : 'Could not reach the server, please try again'
-      );
-      setStatus('idle');
-    }
+  const handleDeleteAvatar = () => {
+    submit(() => dispatch(deleteAvatar()), clearAvatarInput);
   };
 
   return (
@@ -143,7 +112,7 @@ export function ProfileSection({ user }: ProfileSectionProps) {
           value={nickname}
           onChange={(event) => {
             setNickname(event.target.value);
-            setStatus('idle');
+            resetStatus();
           }}
           inputProps={{ maxLength: 32 }}
         />
@@ -157,7 +126,7 @@ export function ProfileSection({ user }: ProfileSectionProps) {
         <AvatarInput
           onChange={handleChangeAvatar}
           type="file"
-          accept={allowedTypes.join(', ')}
+          accept={ALLOWED_TYPES.join(', ')}
           aria-describedby="avatar-file-hint"
           disabled={status === 'saving'}
           ref={avatarInputRef}

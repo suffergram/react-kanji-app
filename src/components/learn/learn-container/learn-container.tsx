@@ -1,12 +1,9 @@
-import { useDispatch, useSelector } from 'react-redux';
 import { useState } from 'react';
-import type { AnyAction } from 'redux';
-import type { ThunkDispatch } from 'redux-thunk';
-import { RootState } from '../../../types/root-state';
 import { Button } from '../../shared/button/button';
 import { CloseButton } from '../../shared/close-button/close-button';
-import { handleEndLearnAction } from '../../../state/learn-action-creators';
-import { startLessonQuiz } from '../../../state/start-lesson-quiz';
+import { handleEndLearnAction } from '../../../state/learn/learn-action-creators';
+import { useAppDispatch, useAppSelector } from '../../../state/hooks';
+import { startLessonQuiz } from '../../../state/quiz';
 import {
   ActionsRow,
   CloseArea,
@@ -27,9 +24,9 @@ import {
 } from './style';
 
 export function LearnContainer() {
-  const dispatch: ThunkDispatch<RootState, unknown, AnyAction> = useDispatch();
+  const dispatch = useAppDispatch();
 
-  const { pool, title } = useSelector((state: RootState) => state.learnState);
+  const { pool, title } = useAppSelector((state) => state.learnState);
 
   const [currentIndx, setCurrentIndx] = useState(pool[0].id);
   const current = pool.filter((item) => item.id === currentIndx)[0];
@@ -40,7 +37,12 @@ export function LearnContainer() {
 
   const handleStartQuiz = () => {
     const level = pool[0]?.jlpt ?? 5;
-    dispatch(startLessonQuiz(pool.map((item) => item.kanji), level));
+    dispatch(
+      startLessonQuiz(
+        pool.map((item) => item.kanji),
+        level
+      )
+    );
   };
 
   const titleData = title?.split(': ');
@@ -79,9 +81,9 @@ export function LearnContainer() {
         <KanjiDisplay>{current.kanji}</KanjiDisplay>
 
         <MeaningWrap>
-          {current.meaning
-            .split(';')
-            .map((item) => <MeaningWord key={item}>{item.trim()}</MeaningWord>)}
+          {current.meaning.split(';').map((item) => (
+            <MeaningWord key={item}>{item.trim()}</MeaningWord>
+          ))}
         </MeaningWrap>
 
         <ReadingsRow>

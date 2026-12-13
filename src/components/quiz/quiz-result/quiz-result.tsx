@@ -1,16 +1,15 @@
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '../../../types/root-state';
-import { handleEndQuizAction } from '../../../state/quiz-action-creators';
 import { Button } from '../../shared/button/button';
-import { Heading, Container } from './style';
 import { QUIZ_AMOUNT } from '../../../data/constants/constants';
 import { SectionItemType } from '../../../types/section-item-type';
 import { QuizResultSection } from '../quiz-result-section/quiz-result-section';
+import { useAppDispatch, useAppSelector } from '../../../state/hooks';
+import { handleEndQuizAction } from '../../../state/quiz';
+import { Heading, Container } from './style';
 
 export function QuizResult() {
-  const { answers, pool } = useSelector((state: RootState) => state.quizState);
+  const { answers, pool } = useAppSelector((state) => state.quizState);
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const handleEndQuiz = () => {
     dispatch(handleEndQuizAction());

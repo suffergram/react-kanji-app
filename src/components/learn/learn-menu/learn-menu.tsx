@@ -1,12 +1,11 @@
-import { AnyAction } from 'redux';
-import { useDispatch, useSelector } from 'react-redux';
-import { ThunkDispatch } from 'redux-thunk';
 import { useEffect } from 'react';
-import { fetchLessonData } from '../../../state/fetch-lesson-data';
-import { fetchLessons } from '../../../state/fetch-lessons';
-import { RootState } from '../../../types/root-state';
-import { LessonItem } from '../../../types/lesson-item';
-import { LessonsDTO } from '../../../types/lessons-dto';
+import {
+  fetchLessonData,
+  fetchLessons,
+} from '../../../state/learn/learn-thunks';
+import type { LessonItem } from '../../../types/lesson-item';
+import type { LessonsDTO } from '../../../types/lessons-dto';
+import { useAppDispatch, useAppSelector } from '../../../state/hooks';
 import {
   KanjiPreview,
   LessonCard,
@@ -27,8 +26,8 @@ const levels: Array<{ key: keyof LessonsDTO; name: string }> = [
 ];
 
 export function LearnMenu() {
-  const dispatch: ThunkDispatch<RootState, unknown, AnyAction> = useDispatch();
-  const lessons = useSelector((state: RootState) => state.learnState.lessons);
+  const dispatch = useAppDispatch();
+  const lessons = useAppSelector((state) => state.learnState.lessons);
 
   useEffect(() => {
     if (!lessons) {
@@ -36,10 +35,11 @@ export function LearnMenu() {
     }
   }, [dispatch, lessons]);
 
-  const lessonStartHandler =
-    (item: LessonItem) => () => {
-      dispatch(fetchLessonData(item.data, `Lesson ${item.id + 1}: ${item.description}`));
-    };
+  const lessonStartHandler = (item: LessonItem) => () => {
+    dispatch(
+      fetchLessonData(item.data, `Lesson ${item.id + 1}: ${item.description}`)
+    );
+  };
 
   return (
     <Levels>

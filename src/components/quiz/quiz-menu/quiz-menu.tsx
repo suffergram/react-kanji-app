@@ -1,19 +1,16 @@
-import { AnyAction } from 'redux';
-import { useDispatch, useSelector } from 'react-redux';
-import { ThunkDispatch } from 'redux-thunk';
-import { RootState } from '../../../types/root-state';
+import { startQuiz } from '../../../state/quiz/quiz-thunks';
+import { Button } from '../../shared/button/button';
+import { Loader } from '../../shared/loader/loader';
+import { useAppDispatch, useAppSelector } from '../../../state/hooks';
 import {
   handleKanjiLevelAction,
   handleVocabLevelAction,
-} from '../../../state/quiz-action-creators';
+} from '../../../state/quiz';
 import { Menu, MenuTitle, StyledSection, StyledSlider } from './style';
-import { startQuiz } from '../../../state/start-quiz';
-import { Button } from '../../shared/button/button';
-import { Loader } from '../../shared/loader/loader';
 
 export function QuizMenu() {
-  const { kanjiLevel, vocabLevel, isLoading } = useSelector(
-    (state: RootState) => state.quizState
+  const { kanjiLevel, vocabLevel, isLoading } = useAppSelector(
+    (state) => state.quizState
   );
 
   const levels: Record<number, number> = {
@@ -24,7 +21,7 @@ export function QuizMenu() {
     5: 1,
   };
 
-  const dispatch: ThunkDispatch<RootState, unknown, AnyAction> = useDispatch();
+  const dispatch = useAppDispatch();
 
   const handleKanjiLevelChange = (
     event: Event,
